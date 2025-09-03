@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professores e Alunos</title>
+</head>
+
+<body>
+    <h1>Inserir professor</h1>
+    <p>nome: <input type="text" id="inNomeP"></p>
+    <p>sobrenome: <input type="text" id="inSobreP"></p>
+    <button onclick="salvarProf()">Salvar</button>
+
+    <p>ID do professor a ser deletado: <input type="text" id="inIdP"></p>
+    <button onclick="deletarProf()">Deletar</button>
+
+    <p>ID do professor a ser atualizado: <input type="text" id="inIdPUpdate"></p>
+    <p>nome: <input type="text" id="inNomePUpdate"></p>
+    <p>sobrenome: <input type="text" id="inSobrePUpdate"></p>
+    <button onclick="atualizarProf()">Atualizar</button>
+
+    <h1>Inserir aluno</h1>
+    <p>nome: <input type="text" id="inNomeA"></p>
+    <p>sobrenome: <input type="text" id="inSobreA"></p>
+    <button onclick="salvarAluno()">Salvar</button>
+
+    <p>ID do aluno a ser deletado: <input type="text" id="inIdA"></p>
+    <button onclick="deletarAluno()">Deletar</button>
+
+    <p>ID do aluno a ser atualizado: <input type="text" id="inIdAUpdate"></p>
+    <p>nome: <input type="text" id="inNomeAUpdate"></p>
+    <p>sobrenome: <input type="text" id="inSobreAUpdate"></p>
+    <button onclick="atualizarAluno()">Atualizar</button>
+
+
+<h1>Unidades e Professores</h1>
+<p>Nome da Unidade: <input type="text" id="campoNomeUnidade"></p>
+<p>ID do Professor: <input type="text" id="campoIdProfessor"></p>
+<button onclick="criarUnidade()">Criar Unidade</button>
+
+<h2>Lista de Unidades com Professores</h2>
+<ul id="listaDeUnidades"></ul>
+
+
+    <script>
+
+        function criarUnidade() {
+            var nomeUnidadeDigitado = document.getElementById('campoNomeUnidade').value;
+            var idProfessorDigitado = document.getElementById('campoIdProfessor').value;
+
+            fetch('http://localhost:3000/unidades', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    nome: nomeUnidadeDigitado,
+                    profId: idProfessorDigitado
+                })
+            }).then(function () {
+                carregarListaDeUnidades();
+            });
+        }
+
+        function criarUnidade() {
+    var nomeUnidadeDigitado = document.getElementById('campoNomeUnidade').value;
+    var idProfessorDigitado = document.getElementById('campoIdProfessor').value;
+
+    fetch('http://localhost:3000/unidades', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            nome: nomeUnidadeDigitado,
+            profId: idProfessorDigitado
+        })
+    }).then(function() {
+        carregarListaDeUnidades();
+    });
+}
+
+function carregarListaDeUnidades() {
+    var elementoLista = document.getElementById('listaDeUnidades');
+    elementoLista.innerHTML = '';
+
+    // Buscar unidades
+    fetch('http://localhost:3000/unidades')
+    .then(function(respostaUnidades) { return respostaUnidades.json(); })
+    .then(function(unidadesRecebidas) {
+
+        // Buscar professores
+        fetch('http://localhost:3000/profs')
+        .then(function(respostaProfessores) { return respostaProfessores.json(); })
+        .then(function(professoresRecebidos) {
+
+            for (var indiceUnidade = 0; indiceUnidade < unidadesRecebidas.length; indiceUnidade++) {
+                var unidadeAtual = unidadesRecebidas[indiceUnidade];
+
+                var professorEncontrado = null;
+                for (var indiceProf = 0; indiceProf < professoresRecebidos.length; indiceProf++) {
+                    if (professoresRecebidos[indiceProf].id == unidadeAtual.profId) {
+                        professorEncontrado = professoresRecebidos[indiceProf];
+                        break;
+                    }
+                }
+
+                var itemLista = document.createElement('li');
+                itemLista.textContent = unidadeAtual.nome + ' — Professor: ' + 
+                    (professorEncontrado ? professorEncontrado.nome + ' ' + professorEncontrado.sobrenome : 'Sem professor');
+
+                elementoLista.appendChild(itemLista);
+            }
+
+        });
+    });
+}
+
+// Carregar lista assim que abrir a página
+carregarListaDeUnidades();
+
+</script>
+</body>
+
+</html>
